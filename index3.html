@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE ARENA - Cỗ Máy Thời Gian Hướng Nghiệp</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #4ecca3;
+        --secondary: #ff4b2b;
+        --bg: #0b0c10;
+        --card-bg: #1f2833;
+        --text: #c5c6c7;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 500px;
+        padding: 20px;
+      }
+
+      .glass-card {
+        background: rgba(31, 40, 51, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      h1 {
+        color: var(--primary);
+        margin-bottom: 5px;
+        font-size: 28px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .subtitle {
+        color: #66fcf1;
+        font-size: 14px;
+        margin-bottom: 25px;
+        display: block;
+      }
+
+      .input-group {
+        text-align: left;
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+        color: var(--primary);
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 12px;
+        background: #0b0c10;
+        border: 1px solid #45a29e;
+        border-radius: 10px;
+        color: white;
+        font-size: 16px;
+        outline: none;
+        box-sizing: border-box;
+      }
+
+      .btn-action {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(45deg, var(--primary), #45a29e);
+        border: none;
+        border-radius: 10px;
+        color: #0b0c10;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: 0.3s;
+        text-transform: uppercase;
+      }
+
+      .btn-action:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 15px var(--primary);
+      }
+
+      /* Sửa lại class ẩn mượt mà */
+      .hidden {
+        display: none !important;
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      .avatar-container {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 20px;
+        border: 3px solid var(--primary);
+        border-radius: 50%;
+        padding: 5px;
+        background: white;
+      }
+
+      .avatar-container img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+      }
+
+      .result-name {
+        font-size: 24px;
+        color: white;
+        margin: 10px 0;
+      }
+
+      .result-title {
+        font-size: 16px;
+        color: var(--secondary);
+        font-weight: bold;
+        margin-bottom: 20px;
+      }
+
+      .diary-content {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px;
+        border-radius: 10px;
+        font-style: italic;
+        line-height: 1.6;
+        text-align: left;
+        position: relative;
+        font-family: "Georgia", serif;
+      }
+
+      /* Fix icon Font Awesome hiển thị chuẩn */
+      .diary-content::before {
+        content: "\f10d";
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        position: absolute;
+        top: -10px;
+        left: 10px;
+        color: var(--primary);
+        font-size: 20px;
+      }
+
+      .reset-link {
+        margin-top: 20px;
+        display: inline-block;
+        color: #45a29e;
+        cursor: pointer;
+        text-decoration: underline;
+        font-size: 14px;
+      }
+
+      @keyframes slideDown {
+        from {
+          top: -50px;
+          opacity: 0;
+        }
+        to {
+          top: 20px;
+          opacity: 1;
+        }
+      }
+
+      .custom-toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--secondary);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 10px;
+        z-index: 9999;
+        font-weight: bold;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        animation: slideDown 0.3s ease-out;
+        transition: opacity 0.3s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="input-card" class="glass-card">
+        <h1>THE ARENA</h1>
+        <span class="subtitle">Hệ thống mô phỏng tương lai 2040</span>
+
+        <div class="input-group">
+          <label>Họ và tên của bạn:</label>
+          <input
+            type="text"
+            id="name"
+            placeholder="Nhập tên..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Nghề nghiệp bạn muốn hướng tới:</label>
+          <select id="career">
+            <option value="ai">Kỹ sư Trí tuệ nhân tạo (AI)</option>
+            <option value="medical">Bác sĩ Công nghệ cao</option>
+            <option value="art">Nhà thiết kế Game & Đồ họa</option>
+            <option value="business">Chuyên gia Tài chính & Startup</option>
+            <option value="travel">Quản lý Du lịch & Khách sạn</option>
+            <option value="green">Kỹ sư Năng lượng xanh</option>
+            <option value="data">Chuyên gia Khoa học Dữ liệu</option>
+            <option value="psych">Chuyên gia Tâm lý học lâm sàng</option>
+            <option value="archi">Kiến trúc sư Sinh thái</option>
+            <option value="logistic">Giám đốc Chuỗi cung ứng</option>
+          </select>
+        </div>
+
+        <button class="btn-action" onclick="generateFuture()">
+          Kích hoạt cỗ máy thời gian
+        </button>
+      </div>
+
+      <div id="result-card" class="glass-card hidden">
+        <div class="avatar-container">
+          <img id="res-avatar" src="" alt="Avatar" />
+        </div>
+        <div class="result-name" id="res-name"></div>
+        <div class="result-title" id="res-title"></div>
+
+        <div class="diary-content" id="res-diary"></div>
+
+        <div class="reset-link" onclick="goBack()">Làm lại thử thách khác</div>
+      </div>
+    </div>
+
+    <script>
+      // Kho dữ liệu nghề nghiệp
+      const data = {
+        ai: {
+          title: "Chuyên gia AI tại Chu Lai Tech Park",
+          avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Tech",
+          diary:
+            "Năm 2040, hệ thống AI do mình phát triển đã giúp các bạn học sinh Quảng Nam tiếp cận tri thức toàn cầu chỉ bằng giọng nói. Nhìn thế hệ trẻ vươn xa, mình thấy công lao rèn luyện từ thời lớp 11 thật xứng đáng.",
+        },
+        medical: {
+          title: "Bác sĩ trưởng khoa Bệnh viện Quốc tế Hội An",
+          avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Doctor",
+          diary:
+            "Ca phẫu thuật từ xa bằng cánh tay robot hôm nay thành công rực rỡ. Công nghệ y khoa không chỉ là máy móc, mà là sự thấu cảm giúp mình cứu sống nhiều người dân trên khắp dải đất miền Trung.",
+        },
+        art: {
+          title: "Giám đốc Sáng tạo Studio Game Quốc tế",
+          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=Art",
+          diary:
+            "Thế giới ảo (Metaverse) về Phố cổ Hội An của mình vừa đạt 1 tỷ lượt tham quan. Mình tự hào khi mang văn hóa Việt Nam ra thế giới bằng ngôn ngữ đồ họa hiện đại.",
+        },
+        business: {
+          title: "Chủ tịch Quỹ đầu tư khởi nghiệp Miền Trung",
+          avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Biz",
+          diary:
+            "Vừa kết thúc buổi đàm phán triệu đô tại Đà Nẵng. Từ những bài học định hướng đầu tiên tại The Arena, mình đã xây dựng được một hệ sinh thái kinh tế bền vững cho quê hương.",
+        },
+        travel: {
+          title: "Tổng quản lý Chuỗi Resort Xanh 5 sao",
+          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=Travel",
+          diary:
+            "Du lịch xanh là hướng đi mình đã chọn. Hôm nay, khu nghỉ dưỡng của mình được vinh danh là biểu tượng sinh thái của tỉnh, mang lại cuộc sống ấm no cho hàng trăm gia đình địa phương.",
+        },
+        green: {
+          title: "Kỹ sư trưởng Dự án Điện gió ngoài khơi",
+          avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Green",
+          diary:
+            "Đứng trước những trụ gió khổng lồ trên biển miền Trung, mình mỉm cười. Nguồn năng lượng sạch này chính là câu trả lời cho biến đổi khí hậu mà mình từng trăn trở khi còn ngồi trên ghế nhà trường.",
+        },
+        data: {
+          title: "Giám đốc Phân tích Dữ liệu Quốc gia",
+          avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Data",
+          diary:
+            "Mô hình dự báo thiên tai dựa trên Big Data của đội mình vừa cứu được hàng ngàn hecta hoa màu khỏi đợt bão lớn. Con số khô khan hóa ra lại có thể bảo vệ cuộc sống con người theo cách tuyệt vời nhất.",
+        },
+        psych: {
+          title: "Viện trưởng Viện Tâm lý Ứng dụng",
+          avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Psych",
+          diary:
+            "Hôm nay, trung tâm chữa lành bằng thực tế ảo (VR) của mình chính thức cán mốc 10.000 thân chủ vượt qua trầm cảm. Giúp người khác tìm lại nụ cười chính là thành tựu lớn nhất đời mình.",
+        },
+        archi: {
+          title: "Trưởng ban Kiến trúc Đô thị Sinh thái",
+          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=Archi",
+          diary:
+            "Khu chung cư 100% sử dụng năng lượng tự nhiên và phủ xanh do mình thiết kế vừa đạt giải Nhất toàn cầu. Biến những khối bê tông thành những khu rừng thẳng đứng là đam mê không bao giờ tắt.",
+        },
+        logistic: {
+          title: "Giám đốc Vận hành Cảng biển thông minh",
+          avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Logis",
+          diary:
+            "Chuỗi cung ứng hoàn toàn tự động đã giúp rút ngắn thời gian giao thương quốc tế xuống một nửa. Đứng nhìn hệ thống robot phân loại hàng hóa vận hành trơn tru, mình biết bản thân đã đi đúng hướng.",
+        },
+      };
+
+      // Hàm hiển thị thông báo Toast
+      function showToast(msg) {
+        let toast = document.createElement("div");
+        toast.className = "custom-toast";
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Hàm kích hoạt chuyển màn hình kết quả
+      function generateFuture() {
+        const userName = document.getElementById("name").value.trim();
+        const careerKey = document.getElementById("career").value;
+
+        if (!userName) {
+          showToast("Vui lòng nhập tên của bạn để khởi động cỗ máy!");
+          return;
+        }
+
+        // Nạp dữ liệu vào form kết quả
+        document.getElementById("res-name").innerText = userName;
+        document.getElementById("res-title").innerText = data[careerKey].title;
+        document.getElementById("res-diary").innerText = data[careerKey].diary;
+        document.getElementById("res-avatar").src = data[careerKey].avatar;
+
+        const inputCard = document.getElementById("input-card");
+        const resultCard = document.getElementById("result-card");
+
+        // Hiệu ứng mờ dần màn hình nhập liệu
+        inputCard.style.opacity = "0";
+        inputCard.style.transform = "scale(0.9)";
+
+        setTimeout(() => {
+          inputCard.classList.add("hidden");
+          resultCard.classList.remove("hidden");
+
+          // Hiệu ứng hiện hình màn hình kết quả
+          setTimeout(() => {
+            resultCard.style.opacity = "1";
+            resultCard.style.transform = "translateY(0)";
+          }, 50);
+        }, 500);
+      }
+
+      // Quay lại màn hình đầu
+      function goBack() {
+        location.reload();
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Career Odyssey - Khám Phá Tương Lai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      .bg-graph {
+        background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .trait-card.selected {
+        border-color: #4f46e5;
+        background-color: #f5f3ff;
+        box-shadow: 0 0 0 2px #c7d2fe;
+      }
+      .chat-container::-webkit-scrollbar {
+        width: 4px;
+      }
+      .chat-container::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+      }
+      .hidden-page {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-graph bg-slate-50">
+    <div id="inputSection" class="max-w-3xl mx-auto px-6 py-12">
+      <div class="text-center mb-12">
+        <div
+          class="inline-flex items-center gap-2 bg-white px-6 py-3 rounded-3xl shadow-sm mb-6"
+        >
+          <i class="fa-solid fa-sparkles text-indigo-600"></i>
+          <span class="font-semibold text-slate-700">AI Hướng Nghiệp</span>
+        </div>
+        <h1 class="text-5xl font-bold text-slate-900 mb-3 tracking-tight">
+          Career Odyssey
+        </h1>
+        <p class="text-xl text-slate-600">
+          Khám phá con đường sự nghiệp sáng nhất của bạn
+        </p>
+      </div>
+
+      <div
+        class="bg-white rounded-3xl shadow-2xl border border-slate-100 p-8 md:p-12"
+      >
+        <form id="careerForm">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-slate-600 mb-2"
+                >Họ và tên</label
+              >
+              <div class="relative">
+                <i
+                  class="fa-solid fa-user absolute left-4 top-4 text-slate-400"
+                ></i>
+                <input
+                  type="text"
+                  id="inputName"
+                  required
+                  placeholder="Nguyễn Văn An"
+                  class="w-full pl-11 pr-4 py-4 border border-slate-200 rounded-2xl focus:border-indigo-500 outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-600 mb-2"
+                >Năm sinh</label
+              >
+              <input
+                type="number"
+                id="inputYear"
+                required
+                min="1995"
+                max="2015"
+                placeholder="2006"
+                class="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:border-indigo-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <label class="block text-sm font-semibold text-slate-600 mb-3"
+              >Tổ hợp môn thi (Bao gồm CT mới 2025+)</label
+            >
+            <div class="relative" id="searchWrapper">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Tìm khối hoặc môn (VD: A00, Tin, KTPL, Công nghệ...)"
+                class="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:border-indigo-500 outline-none"
+              />
+              <ul
+                id="dropdownList"
+                class="hidden absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-auto"
+              ></ul>
+            </div>
+            <div
+              id="selectedBlockDisplay"
+              class="hidden mt-6 p-6 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 rounded-2xl flex justify-between items-center"
+            >
+              <div>
+                <span
+                  id="displayCodeInForm"
+                  class="text-4xl font-bold text-indigo-700 block"
+                ></span>
+                <span
+                  id="displaySubjectsInForm"
+                  class="text-slate-600 mt-1"
+                ></span>
+              </div>
+              <button
+                type="button"
+                onclick="clearSelection()"
+                class="text-red-500 p-3 hover:bg-red-50 rounded-xl"
+              >
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-10">
+            <label class="block text-sm font-semibold text-slate-600 mb-4"
+              >Tính cách nổi bật
+              <span class="text-amber-500">(Chọn 2)</span></label
+            >
+            <div
+              class="grid grid-cols-2 md:grid-cols-4 gap-4"
+              id="traitsContainer"
+            ></div>
+          </div>
+
+          <button
+            type="submit"
+            class="mt-12 w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-6 rounded-3xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-3"
+          >
+            Phân tích ngay <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </button>
+          <p
+            id="errorMsg"
+            class="hidden text-red-500 text-center mt-4 font-medium"
+          >
+            Vui lòng điền đủ thông tin và chọn đúng 2 tính cách!
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <div id="resultSection" class="hidden-page max-w-6xl mx-auto px-6 py-10">
+      <div class="flex items-center gap-4 mb-10">
+        <button
+          onclick="backToInput()"
+          class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md transition text-indigo-600"
+        >
+          <i class="fa-solid fa-arrow-left fa-lg"></i>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900">Kết Quả Phân Tích</h1>
+          <p class="text-slate-500">Hành trình sự nghiệp dành riêng cho bạn</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-4 space-y-6">
+          <div
+            class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100"
+          >
+            <div class="flex items-center gap-3 mb-6">
+              <i class="fa-solid fa-user-graduate text-3xl text-indigo-600"></i>
+              <div>
+                <p class="text-sm text-slate-500">Tổ hợp môn</p>
+                <p id="resBlock" class="text-4xl font-bold text-indigo-700"></p>
+              </div>
+            </div>
+            <h3
+              class="font-semibold text-slate-700 mb-4 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-briefcase"></i> Ngành phù hợp
+            </h3>
+            <div id="resCareerList" class="space-y-4"></div>
+          </div>
+          <div
+            class="bg-white rounded-3xl shadow-xl p-6 border border-slate-100 text-sm"
+          >
+            <h3 class="font-semibold mb-4 text-slate-700 border-b pb-2">
+              Hồ sơ cá nhân
+            </h3>
+            <div class="space-y-3">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Họ tên:</span>
+                <span id="resName" class="font-bold"></span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Tính cách:</span>
+                <span
+                  id="resTraits"
+                  class="font-medium text-emerald-600 text-right"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8">
+          <div
+            class="bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col h-[600px]"
+          >
+            <div
+              id="chatBox"
+              class="flex-1 p-8 space-y-6 overflow-y-auto bg-slate-50/50 chat-container"
+            >
+              <div
+                class="bg-white p-5 rounded-3xl border-l-4 border-indigo-500 shadow-sm max-w-[90%]"
+              >
+                <p class="text-slate-700 font-medium">Phân tích hoàn tất!</p>
+                <p class="text-slate-500 mt-2 text-sm">
+                  Dựa trên dữ liệu, đây là lộ trình tốt nhất cho bạn. Bạn muốn
+                  tìm hiểu thêm thông tin gì?
+                </p>
+              </div>
+            </div>
+            <div class="p-6 bg-white border-t grid grid-cols-2 gap-4">
+              <button
+                onclick="showChatDetail('luong')"
+                class="bg-emerald-500 text-white py-4 rounded-2xl font-bold hover:bg-emerald-600 transition flex items-center justify-center gap-2"
+              >
+                💰 Mức Lương
+              </button>
+              <button
+                onclick="showChatDetail('lydo')"
+                class="bg-violet-600 text-white py-4 rounded-2xl font-bold hover:bg-violet-700 transition flex items-center justify-center gap-2"
+              >
+                🔍 Lý Do
+              </button>
+              <button
+                onclick="showChatDetail('thachthuc')"
+                class="bg-rose-500 text-white py-4 rounded-2xl font-bold hover:bg-rose-600 transition flex items-center justify-center gap-2 col-span-2"
+              >
+                🔥 Thách Thức
+              </button>
+              <a
+                href="./index2.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-rose-500 text-white py-4 rounded-2xl font-bold hover:bg-rose-600 transition flex items-center justify-center gap-2 col-span-2"
+              >
+                <button>🔥 tiếp theo</button>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const examBlocks = [
+        // KHỐI A
+        {
+          code: "A00",
+          subjects: "Toán, Vật lí, Hóa học",
+          careers:
+            "Kỹ thuật phần mềm, Cơ điện tử, Kỹ thuật ô tô, Khoa học dữ liệu, Tự động hóa",
+        },
+        {
+          code: "A01",
+          subjects: "Toán, Vật lí, Tiếng Anh",
+          careers:
+            "Công nghệ thông tin, Quản trị kinh doanh, Logistics, Kinh tế quốc tế, Kỹ thuật không gian",
+        },
+        {
+          code: "A02",
+          subjects: "Toán, Vật lí, Sinh học",
+          careers:
+            "Công nghệ sinh học, Kỹ thuật y sinh, Khoa học môi trường, Kỹ thuật vật liệu",
+        },
+        {
+          code: "A03",
+          subjects: "Toán, Vật lí, Lịch sử",
+          careers: "Sư phạm Toán, Quản lý nhà nước, Công nghệ giáo dục",
+        },
+        {
+          code: "A04",
+          subjects: "Toán, Vật lí, Địa lí",
+          careers:
+            "Quản lý đất đai, Hệ thống thông tin địa lý (GIS), Khí tượng thủy văn",
+        },
+        {
+          code: "A05",
+          subjects: "Toán, Hóa học, Lịch sử",
+          careers:
+            "Sư phạm Hóa, Quản lý tài nguyên, Công nghệ kỹ thuật môi trường",
+        },
+        {
+          code: "A06",
+          subjects: "Toán, Hóa học, Địa lí",
+          careers: "Kỹ thuật địa chất, Khai thác mỏ, Kỹ thuật dầu khí",
+        },
+        {
+          code: "A07",
+          subjects: "Toán, Lịch sử, Địa lí",
+          careers: "Sư phạm Toán, Quản trị dịch vụ du lịch, Kinh tế phát triển",
+        },
+        {
+          code: "A08",
+          subjects: "Toán, Lịch sử, Giáo dục công dân / KTPL",
+          careers: "Luật kinh tế, Quản lý công, Sư phạm",
+        },
+        {
+          code: "A09",
+          subjects: "Toán, Địa lí, Giáo dục công dân / KTPL",
+          careers: "Luật, Quản lý đô thị, Bất động sản",
+        },
+        {
+          code: "A10",
+          subjects: "Toán, Vật lí, Giáo dục công dân / KTPL",
+          careers: "Kỹ thuật xây dựng, Kỹ thuật giao thông, Luật",
+        },
+        {
+          code: "A11",
+          subjects: "Toán, Hóa học, Giáo dục công dân / KTPL",
+          careers: "Công nghệ thực phẩm, Kỹ thuật hóa học",
+        },
+        {
+          code: "A12",
+          subjects: "Toán, Khoa học tự nhiên, Khoa học xã hội",
+          careers: "Đa ngành kỹ thuật và quản lý",
+        },
+        {
+          code: "A14",
+          subjects: "Toán, Khoa học tự nhiên, Địa lí",
+          careers: "Khoa học trái đất, Quản lý tài nguyên môi trường",
+        },
+        {
+          code: "A15",
+          subjects: "Toán, Khoa học tự nhiên, Lịch sử",
+          careers: "Khoa học máy tính, Quản trị kinh doanh",
+        },
+        {
+          code: "A16",
+          subjects: "Toán, Ngữ văn, Khoa học tự nhiên",
+          careers: "Kinh tế số, Truyền thông đa phương tiện, Quản trị nhân sự",
+        },
+        {
+          code: "A17",
+          subjects: "Toán, Vật lí, Khoa học xã hội",
+          careers: "Kinh tế công nghiệp, Quản trị hệ thống công nghiệp",
+        },
+        {
+          code: "A18",
+          subjects: "Toán, Hóa học, Khoa học xã hội",
+          careers: "Công nghệ vật liệu, Quản trị chất lượng",
+        },
+
+        // KHỐI B
+        {
+          code: "B00",
+          subjects: "Toán, Hóa học, Sinh học",
+          careers:
+            "Y khoa, Răng hàm mặt, Dược học, Điều dưỡng, Công nghệ sinh học",
+        },
+        {
+          code: "B01",
+          subjects: "Toán, Sinh học, Lịch sử",
+          careers: "Quản lý bệnh viện, Tâm lý học, Khoa học y sinh",
+        },
+        {
+          code: "B02",
+          subjects: "Toán, Sinh học, Địa lí",
+          careers: "Nông nghiệp công nghệ cao, Lâm nghiệp, Khí tượng học",
+        },
+        {
+          code: "B03",
+          subjects: "Toán, Sinh học, Ngữ văn",
+          careers: "Tâm lý học lâm sàng, Giáo dục đặc biệt, Công tác xã hội",
+        },
+        {
+          code: "B04",
+          subjects: "Toán, Sinh học, Giáo dục công dân / KTPL",
+          careers: "Luật y tế, Quản lý môi trường",
+        },
+        {
+          code: "B05",
+          subjects: "Toán, Sinh học, Khoa học xã hội",
+          careers: "Dân số học, Xã hội học y tế",
+        },
+        {
+          code: "B08",
+          subjects: "Toán, Sinh học, Tiếng Anh",
+          careers: "Y khoa quốc tế, Dược học, Công nghệ sinh học y dược",
+        },
+
+        // KHỐI C
+        {
+          code: "C00",
+          subjects: "Ngữ văn, Lịch sử, Địa lí",
+          careers:
+            "Báo chí, Luật, Đông phương học, Quản trị văn phòng, Quan hệ công chúng",
+        },
+        {
+          code: "C01",
+          subjects: "Ngữ văn, Toán, Vật lí",
+          careers:
+            "Truyền thông đa phương tiện, Công nghệ giáo dục, Thiết kế công nghiệp",
+        },
+        {
+          code: "C02",
+          subjects: "Ngữ văn, Toán, Hóa học",
+          careers: "Bảo quản hiện vật bảo tàng, Quản trị chất lượng",
+        },
+        {
+          code: "C03",
+          subjects: "Ngữ văn, Toán, Lịch sử",
+          careers: "Chính trị học, Triết học, Sư phạm Lịch sử",
+        },
+        {
+          code: "C04",
+          subjects: "Ngữ văn, Toán, Địa lí",
+          careers: "Kinh tế học, Quản lý đô thị, Quy hoạch vùng",
+        },
+        {
+          code: "C05",
+          subjects: "Ngữ văn, Vật lí, Hóa học",
+          careers: "Lịch sử khoa học, Truyền thông khoa học",
+        },
+        {
+          code: "C06",
+          subjects: "Ngữ văn, Vật lí, Sinh học",
+          careers: "Công thái học (Ergonomics), Báo chí khoa học",
+        },
+        {
+          code: "C07",
+          subjects: "Ngữ văn, Vật lí, Lịch sử",
+          careers: "Bảo tồn di sản kiến trúc, Sư phạm Vật lí",
+        },
+        {
+          code: "C08",
+          subjects: "Ngữ văn, Hóa học, Sinh học",
+          careers: "Khoa học dinh dưỡng, Pháp y",
+        },
+        {
+          code: "C14",
+          subjects: "Ngữ văn, Toán, Giáo dục công dân / KTPL",
+          careers: "Quản trị nhân sự, Luật kinh tế, Công tác xã hội",
+        },
+        {
+          code: "C15",
+          subjects: "Ngữ văn, Toán, Khoa học xã hội",
+          careers: "Tâm lý học, Quan hệ quốc tế, Báo chí",
+        },
+        {
+          code: "C19",
+          subjects: "Ngữ văn, Lịch sử, Giáo dục công dân / KTPL",
+          careers: "Luật, Sư phạm Lịch sử, Văn hóa học",
+        },
+        {
+          code: "C20",
+          subjects: "Ngữ văn, Địa lí, Giáo dục công dân / KTPL",
+          careers: "Việt Nam học, Hướng dẫn viên du lịch, Quản lý tài nguyên",
+        },
+
+        // KHỐI D (Ngoại ngữ)
+        {
+          code: "D01",
+          subjects: "Ngữ văn, Toán, Tiếng Anh",
+          careers:
+            "Marketing, Kinh doanh quốc tế, Tài chính - Ngân hàng, Ngôn ngữ Anh, Truyền thông",
+        },
+        {
+          code: "D02",
+          subjects: "Ngữ văn, Toán, Tiếng Nga",
+          careers: "Ngôn ngữ Nga, Quan hệ quốc tế, Dịch thuật",
+        },
+        {
+          code: "D03",
+          subjects: "Ngữ văn, Toán, Tiếng Pháp",
+          careers: "Ngôn ngữ Pháp, Quản trị du lịch, Thương mại quốc tế",
+        },
+        {
+          code: "D04",
+          subjects: "Ngữ văn, Toán, Tiếng Trung",
+          careers: "Ngôn ngữ Trung Quốc, Logistics, Xuất nhập khẩu",
+        },
+        {
+          code: "D05",
+          subjects: "Ngữ văn, Toán, Tiếng Đức",
+          careers:
+            "Ngôn ngữ Đức, Kỹ thuật cơ khí (hệ liên kết), Quản trị kinh doanh",
+        },
+        {
+          code: "D06",
+          subjects: "Ngữ văn, Toán, Tiếng Nhật",
+          careers:
+            "Ngôn ngữ Nhật, Kỹ thuật phần mềm (thị trường Nhật), Dịch vụ du lịch",
+        },
+        {
+          code: "D07",
+          subjects: "Toán, Hóa học, Tiếng Anh",
+          careers: "Công nghệ thực phẩm, Kỹ thuật hóa học, Y đa khoa",
+        },
+        {
+          code: "D08",
+          subjects: "Toán, Sinh học, Tiếng Anh",
+          careers: "Dược học, Công nghệ sinh học, Nông nghiệp công nghệ cao",
+        },
+        {
+          code: "D09",
+          subjects: "Toán, Lịch sử, Tiếng Anh",
+          careers: "Quan hệ quốc tế, Quản lý di sản, Du lịch quốc tế",
+        },
+        {
+          code: "D10",
+          subjects: "Toán, Địa lí, Tiếng Anh",
+          careers: "Logistics, Kinh tế quốc tế, Quản lý đất đai",
+        },
+        {
+          code: "D14",
+          subjects: "Ngữ văn, Lịch sử, Tiếng Anh",
+          careers: "Báo chí quốc tế, Sư phạm tiếng Anh, Đông phương học",
+        },
+        {
+          code: "D15",
+          subjects: "Ngữ văn, Địa lí, Tiếng Anh",
+          careers: "Quản trị du lịch và lữ hành, Quan hệ quốc tế, Việt Nam học",
+        },
+        {
+          code: "D78",
+          subjects: "Ngữ văn, Khoa học xã hội, Tiếng Anh",
+          careers: "Ngôn ngữ học, Tâm lý học, Xã hội học",
+        },
+        {
+          code: "D84",
+          subjects: "Toán, Giáo dục công dân / KTPL, Tiếng Anh",
+          careers: "Kinh tế số, Luật thương mại quốc tế, Quản trị nhân lực",
+        },
+        {
+          code: "D90",
+          subjects: "Toán, Khoa học tự nhiên, Tiếng Anh",
+          careers: "An toàn thông tin, Trí tuệ nhân tạo, Khoa học máy tính",
+        },
+
+        // KHỐI NĂNG KHIẾU (V, H, M, N, T, S, R, K)
+        {
+          code: "V00",
+          subjects: "Toán, Vật lí, Vẽ Mỹ thuật",
+          careers: "Kiến trúc, Quy hoạch vùng và đô thị, Thiết kế cảnh quan",
+        },
+        {
+          code: "V01",
+          subjects: "Toán, Ngữ văn, Vẽ Mỹ thuật",
+          careers: "Thiết kế nội thất, Kiến trúc, Thiết kế đồ họa",
+        },
+        {
+          code: "V02",
+          subjects: "Toán, Tiếng Anh, Vẽ Mỹ thuật",
+          careers: "Kiến trúc cảnh quan, Thiết kế công nghiệp",
+        },
+        {
+          code: "H00",
+          subjects: "Ngữ văn, Năng khiếu vẽ NT 1, Năng khiếu vẽ NT 2",
+          careers: "Thiết kế đồ họa, Thiết kế thời trang, Hội họa, Điêu khắc",
+        },
+        {
+          code: "H01",
+          subjects: "Toán, Ngữ văn, Vẽ Trang trí màu",
+          careers: "Thiết kế nội thất, Mỹ thuật ứng dụng",
+        },
+        {
+          code: "M00",
+          subjects: "Ngữ văn, Toán, Đọc diễn cảm - Hát",
+          careers: "Giáo dục mầm non, Giáo dục đặc biệt",
+        },
+        {
+          code: "M01",
+          subjects: "Ngữ văn, Lịch sử, Năng khiếu",
+          careers: "Giáo dục mầm non",
+        },
+        {
+          code: "N00",
+          subjects: "Ngữ văn, Năng khiếu Âm nhạc 1, Năng khiếu Âm nhạc 2",
+          careers: "Thanh nhạc, Sư phạm Âm nhạc, Piano",
+        },
+        {
+          code: "N01",
+          subjects: "Ngữ văn, xướng âm, biểu diễn nghệ thuật",
+          careers: "Đạo diễn sân khấu, Diễn viên, Quay phim",
+        },
+        {
+          code: "T00",
+          subjects: "Toán, Sinh học, Năng khiếu TDTT",
+          careers:
+            "Sư phạm Thể dục thể thao, Quản lý thể dục thể thao, Huấn luyện viên",
+        },
+        {
+          code: "T01",
+          subjects: "Toán, Ngữ văn, Năng khiếu TDTT",
+          careers: "Giáo dục thể chất",
+        },
+        {
+          code: "S00",
+          subjects: "Ngữ văn, Năng khiếu SKĐA 1, Năng khiếu SKĐA 2",
+          careers: "Diễn viên sân khấu điện ảnh, Đạo diễn, Biên kịch",
+        },
+        {
+          code: "R00",
+          subjects: "Ngữ văn, Lịch sử, Năng khiếu báo chí",
+          careers: "Báo chí truyền hình, Báo in, Báo mạng điện tử",
+        },
+
+        // KHỐI CHƯƠNG TRÌNH MỚI 2025+ (TIN HỌC, KTPL, CÔNG NGHỆ)
+        {
+          code: "TIN01",
+          subjects: "Toán, Vật lí, Tin học",
+          careers:
+            "Khoa học máy tính, Kỹ thuật phần mềm, Trí tuệ nhân tạo, Khoa học dữ liệu",
+        },
+        {
+          code: "TIN02",
+          subjects: "Toán, Tiếng Anh, Tin học",
+          careers:
+            "Công nghệ thông tin, Hệ thống thông tin quản lý, Kỹ thuật số",
+        },
+        {
+          code: "TIN03",
+          subjects: "Toán, Ngữ văn, Tin học",
+          careers:
+            "Thương mại điện tử, Truyền thông đa phương tiện, Công nghệ giáo dục",
+        },
+        {
+          code: "KTP01",
+          subjects: "Ngữ văn, Lịch sử, Giáo dục KTPL",
+          careers: "Luật, Báo chí, Quản lý nhà nước, Quan hệ công chúng",
+        },
+        {
+          code: "KTP02",
+          subjects: "Ngữ văn, Địa lí, Giáo dục KTPL",
+          careers: "Quản lý đô thị, Du lịch, Xã hội học",
+        },
+        {
+          code: "KTP03",
+          subjects: "Toán, Ngữ văn, Giáo dục KTPL",
+          careers: "Luật kinh tế, Quản trị nhân lực, Kinh tế học",
+        },
+        {
+          code: "KTP04",
+          subjects: "Toán, Tiếng Anh, Giáo dục KTPL",
+          careers: "Kinh doanh quốc tế, Luật thương mại, Ngoại giao",
+        },
+        {
+          code: "CN01",
+          subjects: "Toán, Vật lí, Công nghệ",
+          careers:
+            "Tự động hóa, Kỹ thuật ô tô, Cơ điện tử, Thiết kế công nghiệp",
+        },
+        {
+          code: "CN02",
+          subjects: "Toán, Hóa học, Công nghệ",
+          careers: "Kỹ thuật vật liệu, Công nghệ thực phẩm, Môi trường",
+        },
+        {
+          code: "CN03",
+          subjects: "Toán, Sinh học, Công nghệ",
+          careers: "Nông nghiệp công nghệ cao, Công nghệ sinh học, Lâm nghiệp",
+        },
+        {
+          code: "CN04",
+          subjects: "Toán, Tiếng Anh, Công nghệ",
+          careers: "Quản lý công nghiệp, Logistics, Quản lý dự án kỹ thuật",
+        },
+      ];
+
+      const careerDetails = {
+        "IT / Phần mềm": {
+          luong: "15 - 50 triệu VNĐ",
+          lydo: "Cần tư duy logic và khả năng giải quyết vấn đề tốt.",
+          thachthuc:
+            "Công nghệ thay đổi liên tục, áp lực deadline cao và yêu cầu tự học không ngừng.",
+        },
+        "Công nghệ thông tin": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Nền tảng của thời đại số, tư duy hệ thống và lập trình.",
+          thachthuc:
+            "Tính cạnh tranh cao, cần cập nhật kiến thức liên tục để không bị đào thải.",
+        },
+        "Khoa học máy tính": {
+          luong: "20 - 80 triệu VNĐ",
+          lydo: "Nghiên cứu sâu về thuật toán, AI và dữ liệu.",
+          thachthuc:
+            "Yêu cầu Toán học cực kỳ vững vàng và khả năng nghiên cứu độc lập cao.",
+        },
+        "Kỹ thuật phần mềm": {
+          luong: "15 - 50 triệu VNĐ",
+          lydo: "Thiết kế, xây dựng và bảo trì các hệ thống phần mềm.",
+          thachthuc: "Làm việc nhóm cường độ cao, quản lý dự án phức tạp.",
+        },
+        "Kỹ thuật ô tô": {
+          luong: "12 - 40 triệu VNĐ",
+          lydo: "Đam mê cơ khí, điện tử và công nghệ tự hành.",
+          thachthuc:
+            "Xu hướng chuyển dịch sang xe điện đòi hỏi kiến thức mới về pin và phần mềm.",
+        },
+        "Cơ điện tử": {
+          luong: "12 - 45 triệu VNĐ",
+          lydo: "Giao thoa giữa cơ khí, điện tử và tin học.",
+          thachthuc: "Phải học khối lượng kiến thức khổng lồ của cả 3 ngành.",
+        },
+        "Kỹ sư Robot": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Kết hợp giữa kỹ thuật phần cứng và trí tuệ nhân tạo.",
+          thachthuc:
+            "Yêu cầu kiến thức liên ngành rất nặng, chi phí nghiên cứu cao.",
+        },
+        "Tự động hóa": {
+          luong: "12 - 40 triệu VNĐ",
+          lydo: "Lập trình và điều khiển các dây chuyền sản xuất tự động.",
+          thachthuc:
+            "Môi trường làm việc thường ở các khu công nghiệp, nhà máy.",
+        },
+        "Khoa học dữ liệu": {
+          luong: "20 - 70 triệu VNĐ",
+          lydo: "Xử lý và tìm ra vàng từ 'dữ liệu' - dầu mỏ của thế kỷ 21.",
+          thachthuc:
+            "Phải giỏi cả Toán học, Thống kê và Lập trình. Cần sự kiên nhẫn với số liệu rác.",
+        },
+        Logistics: {
+          luong: "10 - 45 triệu VNĐ",
+          lydo: "Quản lý luồng hàng hóa toàn cầu, tư duy hệ thống xuất sắc.",
+          thachthuc:
+            "Tính thời điểm khắt khe, dễ đối mặt với khủng hoảng rủi ro chuỗi cung ứng.",
+        },
+        "Quản trị kinh doanh": {
+          luong: "10 - 50 triệu VNĐ",
+          lydo: "Tầm nhìn bao quát về doanh nghiệp, khả năng lãnh đạo.",
+          thachthuc: "Cạnh tranh gay gắt, cần kỹ năng mềm xuất sắc để nổi bật.",
+        },
+        "Bác sĩ": {
+          luong: "20 - 100 triệu VNĐ",
+          lydo: "Đòi hỏi trách nhiệm cao và sự thấu cảm với bệnh nhân.",
+          thachthuc:
+            "Thời gian đào tạo rất dài (6-10 năm), áp lực tâm lý và trực đêm căng thẳng.",
+        },
+        "Y khoa": {
+          luong: "20 - 100+ triệu VNĐ",
+          lydo: "Sứ mệnh cứu người, khả năng học hỏi suốt đời.",
+          thachthuc:
+            "Cường độ làm việc cực kỳ áp lực, liên quan trực tiếp đến sinh mạng.",
+        },
+        "Dược học": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Nghiên cứu, sản xuất và tư vấn sử dụng thuốc.",
+          thachthuc:
+            "Đòi hỏi sự tỉ mỉ tuyệt đối, trí nhớ tốt và cập nhật dược thư liên tục.",
+        },
+        "Điều dưỡng": {
+          luong: "10 - 30 triệu VNĐ",
+          lydo: "Chăm sóc trực tiếp, cần sự kiên nhẫn và tình yêu thương.",
+          thachthuc: "Công việc vất vả về thể chất, thường xuyên trực ca.",
+        },
+        "Công nghệ sinh học": {
+          luong: "12 - 40 triệu VNĐ",
+          lydo: "Ứng dụng sinh học vào y dược, nông nghiệp, môi trường.",
+          thachthuc:
+            "Nghiên cứu trong phòng thí nghiệm nhiều giờ, đòi hỏi sự kiên nhẫn.",
+        },
+        "Tâm lý học": {
+          luong: "12 - 40 triệu VNĐ",
+          lydo: "Giải quyết các 'căn bệnh thời đại' về tinh thần, EQ cao.",
+          thachthuc:
+            "Dễ bị quá tải cảm xúc khi tiếp nhận năng lượng tiêu cực từ thân chủ.",
+        },
+        Marketing: {
+          luong: "12 - 50 triệu VNĐ",
+          lydo: "Phát huy khả năng sáng tạo và nắm bắt xu hướng xã hội.",
+          thachthuc:
+            "Tính cạnh tranh khốc liệt, ý tưởng dễ bị bão hòa, áp lực KPI doanh số.",
+        },
+        "Luật sư": {
+          luong: "15 - 80 triệu VNĐ",
+          lydo: "Cần tư duy phản biện và khả năng ngôn ngữ sắc bén.",
+          thachthuc:
+            "Đọc khối lượng tài liệu khổng lồ, ranh giới đạo đức nghề nghiệp phức tạp.",
+        },
+        Luật: {
+          luong: "10 - 50 triệu VNĐ",
+          lydo: "Bảo vệ công lý, tư duy logic và lý luận sắc bén.",
+          thachthuc:
+            "Phải nắm bắt hệ thống pháp luật thay đổi liên tục, áp lực trong tranh tụng.",
+        },
+        "Luật kinh tế": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Tư vấn pháp lý cho doanh nghiệp, hợp đồng thương mại.",
+          thachthuc:
+            "Cần am hiểu cả luật pháp và môi trường kinh doanh thực tế.",
+        },
+        "Báo chí": {
+          luong: "10 - 35 triệu VNĐ",
+          lydo: "Đam mê viết lách, nhạy bén với thông tin xã hội.",
+          thachthuc:
+            "Áp lực thời gian (deadline) cực cao, yêu cầu tính khách quan và chịu rủi ro nghề nghiệp.",
+        },
+        "Truyền thông đa phương tiện": {
+          luong: "12 - 45 triệu VNĐ",
+          lydo: "Sáng tạo nội dung trên nền tảng số (ảnh, video, text).",
+          thachthuc:
+            "Phải đa năng, vừa biết viết, vừa biết thiết kế, dựng video và bắt trend nhanh.",
+        },
+        "Ngôn ngữ Anh": {
+          luong: "10 - 40 triệu VNĐ",
+          lydo: "Chìa khóa hội nhập toàn cầu, cơ hội làm việc đa quốc gia.",
+          thachthuc:
+            "Tiếng Anh đang dần trở thành kỹ năng cơ bản, cần học thêm chuyên môn khác để cạnh tranh.",
+        },
+        "Kinh doanh quốc tế": {
+          luong: "12 - 50 triệu VNĐ",
+          lydo: "Giao thương xuyên biên giới, tư duy mở và ngoại ngữ tốt.",
+          thachthuc:
+            "Chịu ảnh hưởng trực tiếp từ biến động kinh tế và chính trị toàn cầu.",
+        },
+        "Kiến trúc": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Cân bằng hoàn hảo giữa tính kỹ thuật và nghệ thuật.",
+          thachthuc:
+            "Sức ép từ chủ đầu tư, thức đêm chạy đồ án, cạnh tranh thiết kế khốc liệt.",
+        },
+        "Kiến trúc sư": {
+          luong: "15 - 60 triệu VNĐ",
+          lydo: "Tạo ra không gian sống nghệ thuật và tiện ích.",
+          thachthuc:
+            "Phải dung hòa giữa cái tôi nghệ sĩ và yêu cầu thực tế của khách hàng/ngân sách.",
+        },
+        "Thiết kế Đồ họa": {
+          luong: "10 - 40 triệu VNĐ",
+          lydo: "Phù hợp với người có năng khiếu thẩm mỹ và sáng tạo.",
+          thachthuc:
+            "Khách hàng sửa thiết kế nhiều lần, AI đang đe dọa các tác vụ thiết kế cơ bản.",
+        },
+        "Thiết kế nội thất": {
+          luong: "12 - 45 triệu VNĐ",
+          lydo: "Tối ưu hóa không gian sống và thẩm mỹ bên trong công trình.",
+          thachthuc:
+            "Yêu cầu sự am hiểu sâu về vật liệu, phong thủy và tâm lý khách hàng.",
+        },
+        "Quản trị Du lịch": {
+          luong: "10 - 35 triệu VNĐ",
+          lydo: "Yêu thích giao tiếp và khám phá các nền văn hóa mới.",
+          thachthuc:
+            "Ngành nghề nhạy cảm với biến động kinh tế/dịch bệnh, làm việc vào các dịp lễ tết.",
+        },
+        "Kinh tế học": {
+          luong: "15 - 50 triệu VNĐ",
+          lydo: "Phân tích số liệu, dự báo xu hướng thị trường vĩ mô.",
+          thachthuc:
+            "Nặng về học thuật và toán thống kê, cần tư duy hệ thống cao.",
+        },
+        "Công nghệ thực phẩm": {
+          luong: "10 - 35 triệu VNĐ",
+          lydo: "Nghiên cứu phát triển sản phẩm, đảm bảo an toàn vệ sinh.",
+          thachthuc:
+            "Làm việc trong môi trường nhà máy, phòng lab với tiêu chuẩn khắt khe.",
+        },
+        "Sư phạm": {
+          luong: "8 - 25 triệu VNĐ",
+          lydo: "Đam mê truyền đạt kiến thức, yêu mến thế hệ trẻ.",
+          thachthuc:
+            "Thu nhập khởi điểm chưa cao, đòi hỏi sự kiên nhẫn và chuẩn mực đạo đức.",
+        },
+        "Trí tuệ nhân tạo": {
+          luong: "25 - 100+ triệu VNĐ",
+          lydo: "Đón đầu xu hướng công nghệ lõi của tương lai, tối ưu hóa hệ thống.",
+          thachthuc:
+            "Yêu cầu Toán học bậc cao, kiến thức thay đổi liên tục hàng tháng.",
+        },
+        "Thương mại điện tử": {
+          luong: "12 - 55 triệu VNĐ",
+          lydo: "Phù hợp với kinh doanh số, am hiểu hành vi người dùng trực tuyến.",
+          thachthuc:
+            "Áp lực doanh số lớn, phải nhạy bén với các nền tảng công nghệ mới.",
+        },
+        "Hệ thống thông tin quản lý": {
+          luong: "15 - 50 triệu VNĐ",
+          lydo: "Giao thoa giữa Kinh tế và Công nghệ, tư duy hệ thống quy trình.",
+          thachthuc:
+            "Cần hiểu sâu cả nghiệp vụ kinh doanh lẫn kỹ thuật lập trình.",
+        },
+        "Quan hệ công chúng": {
+          luong: "10 - 45 triệu VNĐ",
+          lydo: "Xây dựng hình ảnh thương hiệu, giao tiếp và kết nối mạng lưới tốt.",
+          thachthuc: "Phải linh hoạt xử lý khủng hoảng truyền thông 24/7.",
+        },
+        "Quản lý nhà nước": {
+          luong: "Theo bậc lương NN",
+          lydo: "Phục vụ cộng đồng, ổn định và xây dựng chính sách xã hội.",
+          thachthuc:
+            "Tuân thủ quy trình hành chính nghiêm ngặt, thăng tiến cần thời gian.",
+        },
+      };
+
+      const traitsData = [
+        { id: "logic", label: "Logic", icon: "fa-brain" },
+        { id: "creative", label: "Sáng tạo", icon: "fa-palette" },
+        { id: "social", label: "Giao tiếp", icon: "fa-comments" },
+        { id: "detail", label: "Tỉ mỉ", icon: "fa-microscope" },
+      ];
+
+      let state = {
+        selectedBlock: null,
+        selectedTraits: [],
+        currentCareers: [],
+      };
+
+      const traitsContainer = document.getElementById("traitsContainer");
+      traitsData.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "trait-card flex flex-col items-center p-4 bg-white border-2 border-slate-100 rounded-2xl transition-all";
+        btn.innerHTML = `<i class="fa-solid ${t.icon} text-2xl mb-2 text-slate-400"></i><span class="text-sm font-medium">${t.label}</span>`;
+        btn.onclick = () => {
+          if (state.selectedTraits.includes(t.id)) {
+            state.selectedTraits = state.selectedTraits.filter(
+              (x) => x !== t.id,
+            );
+            btn.classList.remove("selected");
+          } else if (state.selectedTraits.length < 2) {
+            state.selectedTraits.push(t.id);
+            btn.classList.add("selected");
+          }
+        };
+        traitsContainer.appendChild(btn);
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const dropdown = document.getElementById("dropdownList");
+      searchInput.oninput = () => {
+        const val = searchInput.value.toUpperCase();
+        dropdown.innerHTML = "";
+
+        // Lọc theo mã khối HOẶC tên môn học (Hỗ trợ cực tốt cho CT mới)
+        const filtered = examBlocks.filter(
+          (b) => b.code.includes(val) || b.subjects.toUpperCase().includes(val),
+        );
+
+        if (val && filtered.length) {
+          dropdown.classList.remove("hidden");
+          filtered.forEach((b) => {
+            const li = document.createElement("li");
+            li.className =
+              "px-5 py-3 hover:bg-indigo-50 cursor-pointer border-b border-slate-100";
+            li.innerHTML = `<strong>${b.code}</strong> - ${b.subjects} <br><span class="text-xs text-slate-500">${b.careers}</span>`;
+            li.onclick = () => {
+              state.selectedBlock = b;
+              document.getElementById("displayCodeInForm").innerText = b.code;
+              document.getElementById("displaySubjectsInForm").innerText =
+                b.subjects;
+              document
+                .getElementById("selectedBlockDisplay")
+                .classList.remove("hidden");
+              document.getElementById("searchWrapper").classList.add("hidden");
+              dropdown.classList.add("hidden");
+            };
+            dropdown.appendChild(li);
+          });
+        } else {
+          dropdown.classList.add("hidden");
+        }
+      };
+
+      function clearSelection() {
+        state.selectedBlock = null;
+        document.getElementById("selectedBlockDisplay").classList.add("hidden");
+        document.getElementById("searchWrapper").classList.remove("hidden");
+        searchInput.value = "";
+      }
+
+      document.getElementById("careerForm").onsubmit = (e) => {
+        e.preventDefault();
+        if (!state.selectedBlock || state.selectedTraits.length < 2) {
+          document.getElementById("errorMsg").classList.remove("hidden");
+          return;
+        }
+
+        document.getElementById("resName").innerText =
+          document.getElementById("inputName").value;
+        document.getElementById("resBlock").innerText =
+          state.selectedBlock.code;
+
+        const traitsMap = {
+          logic: "Logic",
+          creative: "Sáng tạo",
+          social: "Giao tiếp",
+          detail: "Tỉ mỉ",
+        };
+        document.getElementById("resTraits").innerText = state.selectedTraits
+          .map((t) => traitsMap[t])
+          .join(" • ");
+
+        const careerList = document.getElementById("resCareerList");
+        careerList.innerHTML = "";
+        state.currentCareers = state.selectedBlock.careers
+          .split(",")
+          .map((c) => c.trim());
+        state.currentCareers.forEach((name) => {
+          careerList.innerHTML += `<div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl"><p class="font-bold text-slate-800">${name}</p><p class="text-xs text-indigo-500 mt-1">Độ tương thích: 95%</p></div>`;
+        });
+
+        document.getElementById("inputSection").classList.add("hidden-page");
+        document
+          .getElementById("resultSection")
+          .classList.remove("hidden-page");
+        window.scrollTo(0, 0);
+      };
+
+      function backToInput() {
+        document.getElementById("resultSection").classList.add("hidden-page");
+        document.getElementById("inputSection").classList.remove("hidden-page");
+      }
+
+      function showChatDetail(type) {
+        const chatBox = document.getElementById("chatBox");
+        const isSalary = type === "luong";
+        const isChallenge = type === "thachthuc";
+
+        let userMsg = "Tại sao ngành này hợp với mình?";
+        if (isSalary) userMsg = "Xem mức lương nhé!";
+        if (isChallenge) userMsg = "Ngành này có những khó khăn gì?";
+
+        chatBox.innerHTML += `<div class="flex justify-end"><div class="bg-indigo-600 text-white p-4 rounded-3xl rounded-tr-none max-w-[80%] shadow-md">${userMsg}</div></div>`;
+
+        let boxColor = isSalary
+          ? "border-emerald-500"
+          : isChallenge
+            ? "border-rose-500"
+            : "border-violet-500";
+        let boxTitle = isSalary
+          ? "💰 Mức Lương"
+          : isChallenge
+            ? "🔥 Thách Thức"
+            : "🔍 Phân Tích";
+
+        let html = `<div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 ${boxColor} max-w-[90%] mt-4"><h4 class="font-bold text-indigo-900 mb-3">${boxTitle}</h4>`;
+        state.currentCareers.forEach((name) => {
+          const info = careerDetails[name] || {
+            luong: "Liên hệ",
+            lydo: "Phù hợp năng lực",
+            thachthuc: "Cần nỗ lực thích nghi",
+          };
+          let content = isSalary
+            ? info.luong
+            : isChallenge
+              ? info.thachthuc
+              : info.lydo;
+          html += `<div class="mb-3 border-b border-slate-50 pb-2"><p class="font-bold text-slate-700">${name}</p><p class="text-sm text-slate-600">${content}</p></div>`;
+        });
+        html += `</div>`;
+
+        setTimeout(() => {
+          chatBox.innerHTML += html;
+          chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+        }, 400);
+      }
+    </script>
+  </body>
+</html>
